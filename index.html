@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Buyurtma</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:var(--tg-theme-bg-color,#17171a);
+  --fg:var(--tg-theme-text-color,#f2f2f4);
+  --hint:var(--tg-theme-hint-color,#8c8c94);
+  --card:var(--tg-theme-secondary-bg-color,#232329);
+  --accent:var(--tg-theme-button-color,#5b8def);
+  --accent-fg:var(--tg-theme-button-text-color,#fff);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:400 15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:20px;margin:4px 0 2px;letter-spacing:-.01em}
+.sub{color:var(--hint);font-size:13px;margin-bottom:18px}
+.sec{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--hint);margin:22px 0 8px}
+.item{background:var(--card);border-radius:14px;padding:13px 14px;margin-bottom:9px;
+  display:flex;align-items:center;gap:12px;transition:transform .12s}
+.item:active{transform:scale(.985)}
+.item .t{flex:1;min-width:0}
+.item .n{font-weight:600;font-size:15px}
+.item .d{color:var(--hint);font-size:12.5px;margin-top:2px}
+.item .p{font-size:13px;color:var(--accent);margin-top:3px;font-weight:600}
+.qty{display:flex;align-items:center;gap:0;background:var(--bg);border-radius:10px;overflow:hidden;flex:none}
+.qty button{width:32px;height:32px;border:0;background:transparent;color:var(--fg);font-size:18px;line-height:1}
+.qty button:active{background:var(--card)}
+.qty span{min-width:22px;text-align:center;font-weight:600;font-size:14px}
+.add{border:0;background:var(--accent);color:var(--accent-fg);border-radius:10px;
+  padding:8px 14px;font-size:13.5px;font-weight:600;flex:none}
+input,textarea{width:100%;background:var(--card);border:1px solid transparent;color:var(--fg);
+  border-radius:12px;padding:13px 14px;font-size:15px;font-family:inherit;margin-bottom:9px}
+input:focus,textarea:focus{outline:0;border-color:var(--accent)}
+textarea{min-height:76px;resize:none}
+.total{position:fixed;left:0;right:0;bottom:0;background:var(--card);
+  padding:14px 16px calc(14px + env(safe-area-inset-bottom));
+  display:flex;justify-content:space-between;align-items:center;font-weight:700;
+  box-shadow:0 -8px 24px rgba(0,0,0,.25)}
+.total span:last-child{color:var(--accent)}
+.empty{color:var(--hint);font-size:13.5px;padding:6px 2px}
+</style>
+</head>
+<body>
+<h1 id="biz">Buyurtma</h1>
+<div class="sub" id="hours"></div>
+
+<div class="sec">Xizmatlar</div>
+<div id="list"></div>
+
+<div class="sec">Ma'lumotlaringiz</div>
+<input id="name" placeholder="Ismingiz" autocomplete="name">
+<input id="phone" placeholder="+998 __ ___ __ __" inputmode="tel" autocomplete="tel">
+<textarea id="note" placeholder="Izoh yoki qulay vaqt (ixtiyoriy)"></textarea>
+
+<div class="total"><span>Jami</span><span id="sum">0 so'm</span></div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+const CFG = {
+  business_name: "Azamatjon Servis",
+  work_hours: "Har kuni 09:00 - 21:00",
+  services: [
+    {id:"s1", name:"Xizmat 1", price:100000, price_text:"100 000 so'm", desc:"Qisqa tavsif."},
+    {id:"s2", name:"Xizmat 2", price:200000, price_text:"200 000 so'm", desc:"Qisqa tavsif."},
+    {id:"s3", name:"Xizmat 3", price:0,      price_text:"kelishilgan holda", desc:"Qisqa tavsif."}
+  ]
+};
+const cart = {};
+
+document.getElementById('biz').textContent = CFG.business_name;
+document.getElementById('hours').textContent = '🕒 ' + CFG.work_hours;
+
+function fmt(n){ return n.toLocaleString('ru-RU').replace(/,/g,' ') + " so'm"; }
+function haptic(t){ try{ tg.HapticFeedback.impactOccurred(t||'light'); }catch(e){} }
+
+function render(){
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  CFG.services.forEach(s=>{
+    const q = cart[s.id]||0;
+    const el = document.createElement('div');
+    el.className='item';
+    el.innerHTML = `<div class="t"><div class="n">${s.name}</div>
+      <div class="d">${s.desc||''}</div><div class="p">${s.price_text}</div></div>`;
+    if(q>0){
+      const box=document.createElement('div'); box.className='qty';
+      box.innerHTML=`<button data-m="${s.id}">−</button><span>${q}</span><button data-p="${s.id}">+</button>`;
+      el.appendChild(box);
+    } else {
+      const b=document.createElement('button'); b.className='add'; b.textContent='Tanlash';
+      b.dataset.p=s.id; el.appendChild(b);
+    }
+    list.appendChild(el);
+  });
+  let sum=0, cnt=0;
+  CFG.services.forEach(s=>{ const q=cart[s.id]||0; sum+=q*s.price; cnt+=q; });
+  document.getElementById('sum').textContent = sum>0 ? fmt(sum) : (cnt>0 ? "kelishilgan holda" : "0 so'm");
+  if(tg){
+    if(cnt>0){ tg.MainButton.setText('Buyurtmani yuborish').show(); }
+    else { tg.MainButton.hide(); }
+  }
+}
+
+document.addEventListener('click', e=>{
+  const p=e.target.dataset?.p, m=e.target.dataset?.m;
+  if(p){ cart[p]=(cart[p]||0)+1; haptic(); render(); }
+  if(m){ cart[m]=Math.max(0,(cart[m]||0)-1); if(!cart[m]) delete cart[m]; haptic(); render(); }
+});
+
+function submit(){
+  const name=document.getElementById('name').value.trim();
+  const phone=document.getElementById('phone').value.trim();
+  const note=document.getElementById('note').value.trim();
+  const items=CFG.services.filter(s=>cart[s.id]).map(s=>({id:s.id,name:s.name,qty:cart[s.id],price:s.price}));
+  if(!items.length) return;
+  if(name.length<2){ tg?.showAlert('Ismingizni yozing'); return; }
+  if(phone.replace(/\D/g,'').length<9){ tg?.showAlert('Telefon raqamingizni to\'liq yozing'); return; }
+  const total=items.reduce((a,i)=>a+i.qty*i.price,0);
+  const payload={type:'order',name,phone,note,items,total};
+  if(tg){ tg.sendData(JSON.stringify(payload)); }
+  else { alert('Telegram ichida oching:\n'+JSON.stringify(payload,null,1)); }
+}
+
+if(tg){
+  tg.ready(); tg.expand();
+  try{ tg.setHeaderColor('secondary_bg_color'); }catch(e){}
+  const u=tg.initDataUnsafe?.user;
+  if(u?.first_name) document.getElementById('name').value=[u.first_name,u.last_name].filter(Boolean).join(' ');
+  tg.MainButton.onClick(submit);
+}
+render();
+</script>
+</body>
+</html>
