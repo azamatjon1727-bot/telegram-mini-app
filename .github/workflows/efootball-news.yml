@@ -1,0 +1,52 @@
+name: eFootball yangiliklari
+
+on:
+  schedule:
+    # Har 2 soatda. Daqiqa 0 emas — GitHub'da soat boshida navbat uzayadi.
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Sinov: hech narsa yuborilmaydi, faqat ko'rsatiladi"
+        type: boolean
+        default: false
+      seed:
+        description: "Hozirgi yangiliklarni post qilmay 'yuborilgan' deb belgilash"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: efootball-news
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Yangiliklarni tekshirish va yuborish
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ vars.TELEGRAM_CHAT_ID || '@pes_newuz' }}
+        run: |
+          ARGS=""
+          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="--dry-run"; fi
+          if [ "${{ inputs.seed }}"    = "true" ]; then ARGS="--seed";    fi
+          python3 scripts/efootball_news.py $ARGS
+
+      - name: Holatni saqlab qo'yish
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          if git diff --quiet -- data/posted.json; then
+            echo "O'zgarish yo'q."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/posted.json
+          git commit -m "eFootball yangiliklari: holat yangilandi"
+          git push
