@@ -28,6 +28,7 @@ import urllib.request
 SOURCE_URL = "https://www.konami.com/efootball/en/"
 BASE = "https://www.konami.com"
 STATE_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "posted.json")
+QUEUE_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "queue.json")
 UA = "efootball-news-bot/1.0 (+https://github.com/topics/telegram-bot)"
 
 # Konami turkumlarining o'zbekcha nomi
@@ -111,6 +112,28 @@ def sort_key(item):
     return (y, mo, d, int(item["id"]))
 
 
+def load_queue():
+    """Qo'lda yozilgan postlar navbati: [{"id": ..., "text": ..., "covers": [...]}]."""
+    try:
+        with open(QUEUE_PATH, encoding="utf-8") as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError) as e:
+        print(f"XATO: queue.json o'qilmadi: {e}", file=sys.stderr)
+        return None
+    if not isinstance(data, list):
+        print("XATO: queue.json ro'yxat (list) bo'lishi kerak", file=sys.stderr)
+        return None
+    out = []
+    for i, item in enumerate(data):
+        if not isinstance(item, dict) or not item.get("id") or not item.get("text"):
+            print(f"XATO: queue.json dagi {i}-element noto'g'ri (id va text shart)", file=sys.stderr)
+            return None
+        out.append(item)
+    return out
+
+
 def load_state():
     try:
         with open(STATE_PATH, encoding="utf-8") as f:
@@ -177,15 +200,71 @@ def send(token, chat_id, text):
         return False, f"tarmoq xatosi: {e.reason}"
 
 
+def run_queue(args):
+    """data/queue.json dagi postlarni yuboradi."""
+    queue = load_queue()
+    if queue is None:
+        return 1
+    if not queue:
+        print("Navbat bo'sh.")
+        return 0
+
+    state = load_state()
+    posted = set(state["posted"])
+    pending = [q for q in queue if f"q:{q['id']}" not in posted]
+
+    if not pending:
+        print("Navbatda yangi post yo'q.")
+        return 0
+
+    channel = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+
+    if args.dry_run:
+        for q in pending[: args.limit]:
+            print("-" * 50)
+            print(q["text"])
+        print("-" * 50)
+        print(f"({len(pending)} ta navbatdagi post, dry-run — hech narsa yuborilmadi)")
+        return 0
+
+    if not token or not channel:
+        print("XATO: TELEGRAM_BOT_TOKEN va TELEGRAM_CHAT_ID sozlanmagan", file=sys.stderr)
+        return 1
+
+    sent = 0
+    for q in pending[: args.limit]:
+        ok, info = send(token, channel, q["text"])
+        if not ok:
+            print(f"XATO: '{q['id']}' yuborilmadi — {info}", file=sys.stderr)
+            break
+        print(f"Yuborildi (navbat): {q['id']}")
+        posted.add(f"q:{q['id']}")
+        # shu post qamrab olgan rasmiy yangiliklar avtomatik qayta post qilinmasin
+        posted.update(str(c) for c in q.get("covers", []))
+        sent += 1
+        time.sleep(3)
+
+    state["posted"] = sorted(posted)
+    save_state(state)
+    print(f"Jami yuborildi: {sent} ta.")
+    return 0 if sent == len(pending[: args.limit]) else 1
+
+
 def main():
     ap = argparse.ArgumentParser(description="eFootball yangiliklarini Telegram kanalga yuboradi")
     ap.add_argument("--seed", action="store_true",
                     help="post qilmay, hozirgi yangiliklarni 'yuborilgan' deb belgilaydi")
     ap.add_argument("--dry-run", action="store_true",
                     help="matnni ko'rsatadi, lekin yubormaydi va holatni o'zgartirmaydi")
+    ap.add_argument("--queue", action="store_true",
+                    help="data/queue.json dagi qo'lda yozilgan postlarni yuboradi")
     ap.add_argument("--limit", type=int, default=5,
                     help="bitta ishga tushishda ko'pi bilan nechta post (standart: 5)")
     args = ap.parse_args()
+
+    if args.queue:
+        return run_queue(args)
 
     try:
         page = fetch(SOURCE_URL)

@@ -28,7 +28,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Yangiliklarni tekshirish va yuborish
+      - name: Qo'lda yozilgan postlar navbati
+        if: ${{ inputs.seed != true }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ vars.TELEGRAM_CHAT_ID || '@pes_newuz' }}
+        run: |
+          ARGS="--queue"
+          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          python3 scripts/efootball_news.py $ARGS
+
+      - name: Rasmiy yangiliklarni tekshirish
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ vars.TELEGRAM_CHAT_ID || '@pes_newuz' }}

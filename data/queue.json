@@ -1,0 +1,29 @@
+[
+ {
+  "id": "v6.2.0-update",
+  "covers": [],
+  "text": "🔄 <b>eFootball v6.2.0 — katta yangilanish chiqdi</b>\n\nKonami yangi mavsumiy yangilanishni e'lon qildi. Eng muhimlari quyida.\n\n🏘 <b>Community — yangi ijtimoiy tizim</b>\nO'zingizga o'xshash uslubda o'ynaydiganlar guruhiga qo'shilasiz yoki o'z jamoangizni tuzasiz: Home Ground, nom va tavsif belgilanadi.\nHar bir Community'ning <b>Timeline</b>'i bor — yangi o'yinchi olganingiz, eFootball League'da ko'tarilganingiz, Badge va tugatilgan Event'lar avtomatik chiqadi. A'zolar bir-birining postlariga reaksiya qo'ya oladi.\nHar hafta <b>Weekly Challenge</b>: a'zolar umumiy vazifalarni bajaradi, natija birga hisoblanadi. Ba'zan g'ayrioddiy qiyin sinovlar ham chiqadi.\nFriend Match uchun raqib izlayotgan a'zoning Community belgisi yonib turadi — endi raqib topish ancha oson.\nSozlash: [Extras] → [Game Settings] → [Community Settings]\n\n⚽ <b>First Pitch — yangi boshlovchilar uchun rejim</b>\nHar kuni kirib o'ynasangiz, yutgan o'yiningizdan raqibning Highlight o'yinchisini olasiz. Barcha o'yinlarni tugatsangiz — <b>Show Time Lamine Yamal</b> beriladi.\n\n🥅 <b>Yaqin masofadan zarba tuzatildi</b>\nDarvozabonlar yaqindan urilgan zarbaga juda tez javob berardi va yaxshi imkoniyat ham to'xtab qolardi. Foydalanuvchilar fikri va o'yin statistikasi asosida darvozabon reaksiyasi moslandi — himoyani yorib o'tib qulay holatga chiqqaningizda gol bo'lish ehtimoli oshdi.\n\n🎨 <b>Grafika — UE 5.7</b>\nKonsol va PC uchun o'yin dvigateli <b>Unreal Engine 5.7</b> ga ko'tarildi: soyalar yuqori aniqlikda chiziladi, maydon o'ti realroq, suv sachrashi, havoda uchayotgan o't va yorug'lik aksi yaxshilandi.\n\n🌍 <b>Qolgan o'zgarishlar</b>\nSharhlashga tay tili qo'shildi. Malay va hind tillari o'yin ichida ham, rasmiy saytda ham paydo bo'ldi. Yangi o'yin serverlari qo'shildi.\n\n🔗 <a href=\"https://www.konami.com/efootball/en/page/v6/versioninfo_v6-20\">To'liq ma'lumot — Konami rasmiy sahifasi</a>\n\n@pes_newuz"
+ },
+ {
+  "id": "negative-coin-balance",
+  "covers": [
+   "6203",
+   "6204"
+  ],
+  "text": "❗️ <b>Ogohlantirish: eFootball Coin balansi manfiyga tushishi mumkin</b>\n\n📱 Tegishli: <b>Android</b>\n📅 22/12/2026\n\nGoogle Play orqali eFootball Coin uchun <b>pulni qaytarib olsangiz (refund)</b>, tegishli miqdordagi coin hisobingizdan avtomatik yechib olinadi.\n\nAgar o'sha paytda balansingizda yetarli coin bo'lmasa (pullik va bepul coinlar birga hisoblanadi), balans <b>manfiy</b> ko'rsatkichga tushadi. Bunday holatda o'yindagi ayrim funksiyalar <b>cheklanadi</b>.\n\n⚠️ Muhim nuqtalar:\n• Ma'lumotni boshqa operatsion tizimga ko'chirsangiz ham cheklov olib tashlanmaydi.\n• Cheklov faqat balansni qaytadan musbat qilganingizdan keyin olib tashlanadi.\n\nShuning uchun refund olayotganda balansingiz manfiyga tushib qolmasligiga ishonch hosil qiling.\n\n🔗 <a href=\"https://www.konami.com/efootball/en/topic/news/6203\">Konami rasmiy sahifasi</a>\n\n@pes_newuz"
+ },
+ {
+  "id": "known-issues-18-12",
+  "covers": [
+   "6260"
+  ],
+  "text": "⚠️ <b>Ma'lum muammolar ro'yxati</b>\n\n🖥 Tegishli: <b>XBOX / PC</b>\n📅 18/12/2026\n\nKonami ishlab chiquvchilari tasdiqlagan so'nggi muammolar:\n\n1️⃣ <b>Power Gauge animatsiyasi takrorlanadi</b>\nOnlayn PvP o'yinlarida pas yoki zarbadan keyin quvvat shkalasi animatsiyasi sababsiz qayta ishga tushadi.\n<i>Bu faqat ekranda ko'rinadigan muammo — o'yinchi boshqaruviga va o'yin ichidagi harakatga ta'sir qilmaydi.</i>\n\n2️⃣ <b>Windows 11 da o'yin ochilmasligi mumkin</b>\n<i>Windows 11 ni eng so'nggi versiyaga yangilash muammoni hal qilishi mumkin. Agar \"0x11C7\" xato kodi chiqsa, KONAMI qo'llab-quvvatlash xizmatiga murojaat qiling.</i>\n\n3️⃣ <b>Reyting hisobi haqida noto'g'ri yozuv</b>\nBa'zi Event'larda \"Event tugaguncha yakunlanmagan o'yin reytingga kirmaydi\" deb noto'g'ri yozilgan.\n<i>Aslida: Event davomida boshlangan, lekin keyin tugagan o'yin reytingga kiradi. Ammo Event tugashi bilan texnik ishlar boshlansa, o'sha paytda tugamagan o'yin hisobga olinmaydi.</i>\n\nKonami barcha muammolar ustida ishlayotganini bildirdi. Qaysi biri tuzatilganini har bir yangilanish bilan chiqadigan e'londan bilsa bo'ladi.\n\n🔗 <a href=\"https://www.konami.com/efootball/en/topic/news/6260\">Konami rasmiy sahifasi</a>\n\n@pes_newuz"
+ },
+ {
+  "id": "support-hours-new-year",
+  "covers": [
+   "6225"
+  ],
+  "text": "📣 <b>Qo'llab-quvvatlash xizmati yangi yil ta'tilida cheklangan ishlaydi</b>\n\n📅 <b>21/12/2026 — 04/01/2027</b>\n\nKonami'ning mijozlarga xizmat ko'rsatish bo'limi shu muddatda <b>cheklangan quvvatda</b> ishlaydi.\n\nBu davrda ham elektron pochta orqali murojaat qila olasiz, lekin savolingiz mazmuniga qarab javob <b>05/01/2027 yoki undan kechroq</b> kelishi mumkin.\n\n🔗 <a href=\"https://www.konami.com/efootball/en/topic/news/6225\">Konami rasmiy sahifasi</a>\n\n@pes_newuz"
+ }
+]
